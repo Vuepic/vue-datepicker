@@ -678,6 +678,21 @@ describe('Test Suite 1', () => {
     });
   });
 
+  describe('Month picker min date', () => {
+    it('Should select the month of the min date when the min date is not its first day', async () => {
+      const dp = await openMenu({
+        monthPicker: true,
+        modelValue: { month: 5, year: 2026 },
+        minDate: new Date(2026, 1, 15),
+      });
+
+      await dp.find('[data-test-id="Feb"]').trigger('click');
+      await dp.find('[data-test-id="select-button"]').trigger('click');
+
+      expect(dp.emitted('update:model-value')?.at(-1)).toEqual([{ month: 1, year: 2026 }]);
+    });
+  });
+
   describe('Text input format (AM/PM)', () => {
     const props = {
       locale: enUS,
