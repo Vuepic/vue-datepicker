@@ -223,6 +223,9 @@
   };
 
   const handleEsc = (ev: KeyboardEvent) => {
+    // In the month and year pickers this is the main view, there is nothing to toggle, so the menu handles the key
+    if (props.useRelative) return;
+
     if (config.value.escClose) {
       toggle();
       handleEventPropagation(ev, config.value);

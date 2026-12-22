@@ -457,6 +457,20 @@ describe('Test Suite 1', () => {
     });
   });
 
+  describe('Keyboard navigation - Escape key', () => {
+    it.each([
+      ['month-picker', { monthPicker: true, modelValue: { month: 0, year: 2026 } }],
+      ['year-picker', { yearPicker: true, modelValue: 2026 }],
+    ])('Should close the menu on Escape from a cell in %s', async (_, props) => {
+      const dp = await openMenu(props);
+
+      await dp.find('[data-dp-element-active]').trigger('keydown', { key: 'Escape' });
+      await nextTick();
+
+      expect(dp.find('.dp--menu').exists()).toBe(false);
+    });
+  });
+
   describe('Year picker', () => {
     it('Should render the year overlay cell for start-date with a matching focus-value data attribute when model value is empty', async () => {
       const startDate = new Date(2023, 0, 1);
