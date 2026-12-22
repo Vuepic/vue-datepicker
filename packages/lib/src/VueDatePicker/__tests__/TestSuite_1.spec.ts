@@ -676,6 +676,31 @@ describe('Test Suite 1', () => {
 
       dp.unmount();
     });
+
+    it.each([
+      ['month-picker', { monthPicker: true, modelValue: { month: 0, year: 2026 } }],
+      ['month-picker without a value', { monthPicker: true }],
+      ['year-picker', { yearPicker: true, modelValue: 2026 }],
+    ])('Should keep focus on the text input every time the menu opens in %s', async (_, props) => {
+      const dp = await openMenuWithFocusedInput({ ...props, textInput: true });
+      const input = dp.find<HTMLInputElement>('[data-test-id="dp-input"]');
+      // The arrow navigation watcher moves the focus after two animation frames
+      const waitForFocus = () =>
+        new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+
+      await waitForFocus();
+      expect(document.activeElement).toBe(input.element);
+
+      dp.vm.closeMenu();
+      await flushPromises();
+      input.element.focus();
+      dp.vm.openMenu();
+      await flushPromises();
+      await waitForFocus();
+      expect(document.activeElement).toBe(input.element);
+
+      dp.unmount();
+    });
   });
 
   describe('Text input format (AM/PM)', () => {

@@ -14,6 +14,8 @@ export const useArrowNavigation = () => {
   const colIndex = ref(-1);
 
   watch(level, (newVal, oldVal) => {
+    if (isTypingInTextInput()) return;
+
     focusInitial(textInput.value.enabled && textInput.value.selectOnFocus ? true : newVal === 0 && oldVal > 0);
   });
 
