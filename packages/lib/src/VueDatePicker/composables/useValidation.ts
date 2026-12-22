@@ -13,6 +13,7 @@ import {
   isEqual,
   isValid,
   set,
+  startOfMonth,
   subMonths,
 } from 'date-fns';
 
@@ -44,6 +45,8 @@ export const useValidation = () => {
   const validateBellowMin = (date: Date) => {
     if (!safeDates.value.minDate) return false;
     if (rootProps.yearPicker) return getYear(date) < getYear(safeDates.value.minDate);
+    // Months are compared by their first day, so a min date later in the month would block that month
+    if (rootProps.monthPicker) return isDateBefore(date, startOfMonth(safeDates.value.minDate));
     return isDateBefore(date, safeDates.value.minDate);
   };
 
