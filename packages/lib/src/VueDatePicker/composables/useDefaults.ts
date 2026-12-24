@@ -61,7 +61,7 @@ export const useDefaults = (props: RootPropsWithDefaults) => {
   const getDefaultPattern = (): string => {
     if (props.monthPicker) return 'MM/yyyy';
     if (props.timePicker) return getTimeFormat();
-    if (props.weekPicker) return `${weekNumbers.value?.type === 'iso' ? 'II' : 'ww'}-RR`;
+    if (props.weekPicker) return weekNumbers.value?.type === 'iso' ? 'II-RRRR' : 'ww-YYYY';
     if (props.yearPicker) return 'yyyy';
     if (props.quarterPicker) return 'QQQ/yyyy';
     return timeConfig.value.enableTimePicker ? `MM/dd/yyyy, ${getTimeFormat()}` : 'MM/dd/yyyy';
