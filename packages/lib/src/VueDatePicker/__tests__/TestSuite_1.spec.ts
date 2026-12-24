@@ -586,6 +586,41 @@ describe('Test Suite 1', () => {
     });
   });
 
+  describe('Week picker', () => {
+    it('Should show the week-numbering year of a week that starts in December', async () => {
+      const dp = await openMenu({ weekPicker: true, modelValue: [new Date(2025, 11, 28), new Date(2026, 0, 3)] });
+
+      const input = dp.find('[data-test-id="dp-input"]');
+      expect((input.element as HTMLInputElement).value).toEqual('01-2026');
+    });
+
+    it('Should number the week in the input with the week start prop', async () => {
+      const dp = await openMenu({
+        weekPicker: true,
+        locale: de,
+        weekStart: WeekStart.Sunday,
+        modelValue: [new Date(2025, 11, 28), new Date(2026, 0, 3)],
+      });
+
+      const input = dp.find('[data-test-id="dp-input"]');
+      expect((input.element as HTMLInputElement).value).toEqual('53-2025');
+    });
+
+    it.each([
+      ['local', '01-2026', [new Date(2025, 11, 28), new Date(2026, 0, 3, 23, 59, 59, 999)]],
+      ['iso', '53-2026', [new Date(2026, 11, 27), new Date(2027, 0, 2, 23, 59, 59, 999)]],
+    ] as const)('Should select the typed week with %s week numbers', async (type, value, week) => {
+      const dp = await openMenu({ weekPicker: true, textInput: true, weekNumbers: { type } });
+
+      const input = dp.find('[data-test-id="dp-input"]');
+      await input.trigger('focus');
+      await input.setValue(value);
+      await input.trigger('keydown', { key: 'Enter' });
+
+      expect(dp.emitted('update:model-value')?.at(-1)).toEqual([week]);
+    });
+  });
+
   describe('Text input', () => {
     it('Should keep the provided locale when formatting the text input on focus', async () => {
       const dp = await openMenu({

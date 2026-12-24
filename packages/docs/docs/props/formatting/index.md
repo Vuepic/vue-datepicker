@@ -184,7 +184,7 @@ Default values are composed dynamically based on the picker mode
 - Year picker: `'yyyy'`
 - Quarter picker: `'QQQ/yyyy'`
 - Time picker: `'HH:mm'`
-- Week picker `'RR-yyyy' | 'ww-yyyy'` _(depends on week numbering)_
+- Week picker `'II-RRRR' | 'ww-YYYY'` _(depends on week numbering)_
 
 If [`timeConfig.is24`](/props/time-picker-configuration/#is24) prop is set to `false`, hours format will be changed to `'hh:mm aa'`
 
