@@ -1,6 +1,6 @@
 import { computed, ref } from 'vue';
 import { isDate, isValid, parse, set } from 'date-fns';
-import { useContext, useHelperFns } from '@/composables';
+import { useContext, useFormatter, useHelperFns } from '@/composables';
 
 export const useInput = () => {
   const {
@@ -9,6 +9,7 @@ export const useInput = () => {
     defaults: { textInput, startTime, timeConfig },
   } = useContext();
   const { getTimeObjFromCurrent } = useHelperFns();
+  const { getFormatOptions } = useFormatter();
 
   const textPasted = ref(false);
 
@@ -41,9 +42,7 @@ export const useInput = () => {
   };
 
   const parseStringToDate = (value: string, pattern: string, inputVal?: string): Date | null => {
-    const parsedDate = parse(value, getPatternForValue(pattern, value), getDate(), {
-      locale: rootProps.locale,
-    });
+    const parsedDate = parse(value, getPatternForValue(pattern, value), getDate(), getFormatOptions());
 
     if (isValid(parsedDate) && isDate(parsedDate)) {
       if (inputVal || textPasted.value || rootProps.timePicker) return parsedDate;
