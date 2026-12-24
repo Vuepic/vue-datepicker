@@ -7,8 +7,14 @@ export const useFormatter = () => {
     state,
     modelValue,
     rootProps,
-    defaults: { formats, textInput },
+    defaults: { formats, textInput, weekStart },
   } = useContext();
+
+  // Week picker formats use week tokens, so they follow the picker's week start
+  const getFormatOptions = () =>
+    rootProps.weekPicker
+      ? { locale: rootProps.locale, weekStartsOn: weekStart.value, useAdditionalWeekYearTokens: true }
+      : { locale: rootProps.locale };
 
   const formatYear = (year: number) => {
     return format(setYear(getDate(), year), formats.value.year, { locale: rootProps.locale });
@@ -39,7 +45,7 @@ export const useFormatter = () => {
     if (!value) return '';
     if (typeof fmt === 'function') return fmt(value as never);
     const pattern = customPattern ?? fmt;
-    const options = { locale: rootProps.locale };
+    const options = getFormatOptions();
 
     if (Array.isArray(value)) {
       return `${format(value[0], pattern, options)}${rootProps.modelAuto && !value[1] ? '' : textInput.value.rangeSeparator}${
@@ -51,7 +57,7 @@ export const useFormatter = () => {
   };
 
   const formatRangeTextInput = () => {
-    const formatter = (value: Date) => format(value, textInput.value.format as string, { locale: rootProps.locale });
+    const formatter = (value: Date) => format(value, textInput.value.format as string, getFormatOptions());
     if (Array.isArray(modelValue.value)) {
       return `${formatter(modelValue.value[0])}${textInput.value.rangeSeparator}${
         modelValue.value[1] ? formatter(modelValue.value[1]) : ''
@@ -65,7 +71,7 @@ export const useFormatter = () => {
     if (state.isInputFocused && modelValue.value) {
       if (Array.isArray(modelValue.value)) return formatRangeTextInput();
       if (typeof textInput.value.format === 'function') return textInput.value.format(modelValue.value as never);
-      return format(modelValue.value, textInput.value.format, { locale: rootProps.locale });
+      return format(modelValue.value, textInput.value.format, getFormatOptions());
     }
     return formatSelectedDate(modelValue.value);
   };
@@ -84,5 +90,6 @@ export const useFormatter = () => {
     formatPreview,
     formatQuarterText,
     formatDay,
+    getFormatOptions,
   };
 };
