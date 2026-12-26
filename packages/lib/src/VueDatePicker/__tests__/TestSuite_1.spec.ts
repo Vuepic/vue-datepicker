@@ -225,6 +225,25 @@ describe('Test Suite 1', () => {
   });
 
   describe('text input', () => {
+    it('Should reject a typed range spanning a disabled weekend and accept a corrected range', async () => {
+      const dp = await openMenu({
+        textInput: true,
+        range: { noDisabledRange: true },
+        filters: { weekDays: [0, 6] },
+        timeConfig: { enableTimePicker: false },
+      });
+      const input = dp.find('[data-test-id="dp-input"]');
+
+      await input.setValue('01/30/2026 - 02/02/2026');
+      await input.trigger('keydown', { key: 'Enter' });
+      expect(dp.emitted('update:model-value')).toBeUndefined();
+      expect(dp.emitted('invalid-date')).toBeTruthy();
+
+      await input.setValue('02/02/2026 - 02/03/2026');
+      await input.trigger('keydown', { key: 'Enter' });
+      expect(dp.emitted('update:model-value')).toEqual([[[new Date(2026, 1, 2), new Date(2026, 1, 3)]]]);
+    });
+
     it('Should allow deleting a date separator with mask and auto apply enabled', async () => {
       const minYr = 2013;
       const maxYr = 3026;
