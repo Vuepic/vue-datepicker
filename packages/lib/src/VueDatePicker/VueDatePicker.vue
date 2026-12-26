@@ -115,7 +115,7 @@
     rootProps,
     defaults: { inline, config, textInput, range, multiDates, teleport, floatingConfig, flow },
   } = useContext();
-  const { validateDate, isValidTime } = useValidation();
+  const { validateDate, isValidTime, isDateRangeAllowed } = useValidation();
   const { menuTransition, showTransition } = useTransitions();
   const { isMobile } = useResponsive();
   const { findNextFocusableElement, getNumVal } = useHelperFns();
@@ -407,7 +407,10 @@
       modelValue.value = null;
       return;
     }
-    const validDate = Array.isArray(date) ? date.every((d) => validateDate(d)) : validateDate(date);
+    let validDate = Array.isArray(date) ? date.every((d) => validateDate(d)) : validateDate(date);
+    if (validDate && range.value.enabled && Array.isArray(date) && date.length === 2) {
+      validDate = isDateRangeAllowed(date as Date[]);
+    }
     const validTime = isValidTime(date as Date[]);
     if (validDate && validTime) {
       setState('isTextInputDate', true);
